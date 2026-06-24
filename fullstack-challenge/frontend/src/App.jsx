@@ -16,37 +16,31 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  // Input fields state
   const [jsonInput, setJsonInput] = useState(
     JSON.stringify({ data: ["M", "1", "35", "t", "a", "H", "9"] }, null, 2)
   );
   
-  // File upload state
   const [fileB64, setFileB64] = useState('');
   const [fileName, setFileName] = useState('');
   const [fileSizeKb, setFileSizeKb] = useState(0);
   const [fileMime, setFileMime] = useState('');
   
-  // App logic state
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState(null);
   const [apiError, setApiError] = useState(null);
 
-  // Multi-select dropdown state
   const [selectedFilters, setSelectedFilters] = useState(['numbers', 'alphabets', 'highest_lowercase_alphabet']);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  // Available filters
   const filterOptions = [
     { value: 'numbers', label: 'Numbers' },
     { value: 'alphabets', label: 'Alphabets' },
     { value: 'highest_lowercase_alphabet', label: 'Highest lowercase alphabet' }
   ];
 
-  // Close dropdown on click outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -57,16 +51,14 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Update page title to Roll Number upon successful API response
   useEffect(() => {
     if (response && response.roll_number) {
       document.title = response.roll_number;
     } else {
-      document.title = "VIT20210001"; // Fallback title matching placeholder roll number
+      document.title = "VIT20210001";
     }
   }, [response]);
 
-  // Handle JSON changes with live validation feedback
   const handleJsonChange = (val) => {
     setJsonInput(val);
     if (!val.trim()) {
@@ -87,7 +79,6 @@ export default function App() {
     }
   };
 
-  // Convert uploaded file to base64
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -102,7 +93,6 @@ export default function App() {
     reader.readAsDataURL(file);
   };
 
-  // Clear current file upload
   const clearFile = () => {
     setFileB64('');
     setFileName('');
@@ -113,12 +103,10 @@ export default function App() {
     }
   };
 
-  // Trigger submission to backend API
   const handleSubmit = async (e) => {
     e.preventDefault();
     setApiError(null);
     
-    // Final check on JSON
     let parsedJson = null;
     try {
       parsedJson = JSON.parse(jsonInput);
@@ -138,12 +126,10 @@ export default function App() {
         data: parsedJson.data
       };
       
-      // Include base64 file data if present
       if (fileB64) {
         payload.file_b64 = fileB64;
       }
 
-      // Backend server runs on PORT 4000
       const apiUrl = 'http://localhost:4000/bfhl';
       
       const res = await fetch(apiUrl, {
@@ -169,7 +155,6 @@ export default function App() {
     }
   };
 
-  // Toggle selection inside custom dropdown
   const toggleFilter = (val) => {
     if (selectedFilters.includes(val)) {
       setSelectedFilters(selectedFilters.filter(f => f !== val));
@@ -178,7 +163,6 @@ export default function App() {
     }
   };
 
-  // Load a demo payload to help the user test quickly
   const loadDemoPayload = (type) => {
     if (type === 'simple') {
       handleJsonChange(JSON.stringify({ data: ["A", "1", "324", "M", "a"] }, null, 2));
@@ -191,7 +175,6 @@ export default function App() {
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh' }}>
-      {/* Background Glowing Ambient Orbs */}
       <div className="bg-ambience">
         <div className="glow-circle glow-1"></div>
         <div className="glow-circle glow-2"></div>
@@ -199,7 +182,6 @@ export default function App() {
       </div>
 
       <div className="glass-container">
-        {/* Header Section */}
         <header style={{ marginBottom: '2.5rem', textAlign: 'center' }}>
           <div style={{ 
             display: 'inline-flex', 
@@ -232,10 +214,8 @@ export default function App() {
           </p>
         </header>
 
-        {/* Layout Grid */}
         <main className="layout-grid">
           
-          {/* Left Column: API Form Request Builder */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div className="glass-card fade-in">
               <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -245,7 +225,6 @@ export default function App() {
               
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 
-                {/* JSON Data Input Container */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                     <label style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
@@ -278,7 +257,6 @@ export default function App() {
                     onChange={(e) => handleJsonChange(e.target.value)}
                   />
                   
-                  {/* JSON validation display */}
                   {error && (
                     <div style={{ 
                       marginTop: '0.5rem', 
@@ -297,7 +275,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* File Attachment Upload Container */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
                     Base64 File Attachment (Optional)
@@ -371,7 +348,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Submit Action */}
                 <button 
                   type="submit" 
                   className="primary-button" 
@@ -392,7 +368,6 @@ export default function App() {
                 </button>
               </form>
 
-              {/* API Connection error warning */}
               {apiError && (
                 <div style={{ 
                   marginTop: '1rem', 
@@ -415,7 +390,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* Right Column: Response Analyzer */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {response ? (
               <div className="glass-card fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -439,7 +413,6 @@ export default function App() {
                   </span>
                 </div>
 
-                {/* Custom Multi-select Filter Dropdown */}
                 <div className="multiselect-container" ref={dropdownRef}>
                   <div 
                     className={`multiselect-trigger ${isDropdownOpen ? 'open' : ''}`}
@@ -498,10 +471,8 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Render Output Details */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '0.5rem' }}>
                   
-                  {/* Numbers List */}
                   {selectedFilters.includes('numbers') && (
                     <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--card-border)', borderRadius: 'var(--radius-md)' }}>
                       <h3 style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>
@@ -521,7 +492,6 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Alphabets List */}
                   {selectedFilters.includes('alphabets') && (
                     <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--card-border)', borderRadius: 'var(--radius-md)' }}>
                       <h3 style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>
@@ -541,7 +511,6 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Highest Lowercase Alphabet */}
                   {selectedFilters.includes('highest_lowercase_alphabet') && (
                     <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--card-border)', borderRadius: 'var(--radius-md)' }}>
                       <h3 style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>
@@ -562,7 +531,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Additional Developer Metadata Card */}
                 <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: '1.25rem' }}>
                   <h3 style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600, marginBottom: '0.75rem' }}>
                     User Metadata
@@ -583,7 +551,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* File Parsing Results (if file uploaded) */}
                 <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '0.85rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--card-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
                   <span style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <FileText size={16} style={{ color: 'var(--accent-light)' }} /> File Validation
@@ -601,7 +568,6 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              /* Ready state explanation placeholder */
               <div className="glass-card fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '350px', textAlign: 'center', padding: '3rem 2rem' }}>
                 <div style={{ 
                   background: 'rgba(99, 102, 241, 0.05)', 
@@ -628,7 +594,6 @@ export default function App() {
         </main>
       </div>
 
-      {/* Embedded Spin Animation CSS rules */}
       <style>{`
         @keyframes spin {
           from { transform: rotate(0deg); }
